@@ -1,10 +1,14 @@
 #!/usr/bin/env zsh
 
-# Get all session names in tmux's natural order
+# get all session names in tmux natural order
 local raw_sessions="$(tmux list-sessions -F '#{session_name}')"
 local sessions=(${(f)raw_sessions})
 local current_session="$(tmux display-message -p '#S')"
-# If current session is NOT the last item in the array, switch to next
+
+# switch to next session or create and switch to a new one
 if [[ "$current_session" != "${sessions[-1]}" ]]; then
     tmux switch-client -n
+else
+    local new_session="$(tmux new-session -dP -F '#{session_name}')"
+    tmux switch-client -t "$new_session"
 fi
