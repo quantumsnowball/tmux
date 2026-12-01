@@ -9,5 +9,5 @@ local current_session="$(tmux display-message -p '#S')"
 if [[ "$current_session" != "${sessions[-1]}" ]]; then
     tmux switch-client -n
 else
-    tmux command-prompt -p "New Session:" "new-session -d -s '%%' -n ''"
+    tmux command-prompt -p "New Session:" "new-session -d -s '%1' -n ''; switch-client -t '%1'"
 fi
