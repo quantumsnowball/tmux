@@ -1,13 +1,16 @@
 #!/usr/bin/env zsh
 
-# get all session names in tmux natural order
-local raw_sessions="$(tmux list-sessions -F '#{session_name}')"
+# get sessions sorted by custom @order (fallback to session_id numeric value if unset)
+local raw_sessions="$(tmux list-sessions -F '#{?@order,#{@order},#{s/^\$//:#{session_id}}} #{session_name}' | sort -n | cut -d' ' -f2-)"
 local sessions=(${(f)raw_sessions})
 local current_session="$(tmux display-message -p '#S')"
+local idx=${sessions[(Ie)$current_session]}
 
-# switch to previous session or create and switch to a new one
-if [[ "$current_session" != "${sessions[1]}" ]]; then
-    tmux switch-client -p
+if (( idx > 1 )); then
+    tmux switch-client -t "${sessions[$((idx - 1))]}"
 else
-    tmux command-prompt -p "New Session:" "new-session -d -s '%1' -n '' ; switch-client -t '%1'"
+    # calculate an order value smaller than the current first session
+    local first_order="$(tmux display-message -t "${sessions[1]}" -p '#{?@order,#{@order},#{s/^\$//:#{session_id}}}')"
+    local new_order=$(( first_order - 1 ))
+    tmux command-prompt -p "New Session:" "new-session -d -s '%1' ; set-option -t '%1' @order $new_order ; switch-client -t '%1'"
 fi
