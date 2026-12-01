@@ -12,5 +12,5 @@ else
     # calculate an order value larger than the current last session
     local last_order="$(tmux display-message -t "${sessions[-1]}" -p '#{?@order,#{@order},#{s/^\$//:#{session_id}}}')"
     local new_order=$(( last_order + 1 ))
-    tmux command-prompt -p "New Session:" "new-session -d -s '%1' ; set-option -t '%1' @order $new_order ; switch-client -t '%1'"
+    tmux command-prompt -p "New Session:" "new-session -d -s '%1' -n ' ' ; set-option -t '%1' @order $new_order ; switch-client -t '%1'"
 fi
